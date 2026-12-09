@@ -8,6 +8,7 @@
  *
  * Every run calls the Claude API and costs money: tokens are printed per case.
  */
+import "../src/credentials.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { research } from "../src/agent.js";
 import { codeChecks, type CaseExpect } from "./graders.js";

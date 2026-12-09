@@ -47,6 +47,7 @@ const server = createServer(async (req, res) => {
       });
       if (!ok) {
         metrics.inc("webhook_rejected_total");
+        log.warn("webhook.rejected", { reqId, path: req.url, reason: "invalid or expired signature" });
         return send(401, { error: "invalid signature" });
       }
 
@@ -61,6 +62,7 @@ const server = createServer(async (req, res) => {
 
       // Ack fast (vendors time out webhooks), process async. A queue (SQS, Cloud Tasks) replaces this in production.
       send(202, { accepted: true, eventId: evt.eventId });
+      log.info("webhook.accepted", { reqId, source: evt.source, eventId: evt.eventId, accountId: evt.accountId, signature: "verified" });
       pipeline.handle(evt).catch((err: unknown) => {
         metrics.inc("events_failed_total");
         log.error("pipeline.failed", { reqId, eventId: evt.eventId, error: String(err) });

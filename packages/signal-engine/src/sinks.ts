@@ -19,7 +19,7 @@ export function renderBrief(b: AccountBrief) {
 export class LiveSink implements ActionSink {
   constructor(
     private sf: SalesforceClient,
-    private ph: PlanhatClient,
+    private ph?: PlanhatClient,
   ) {}
 
   async deliver(a: AccountSnapshot, s: ScoreResult, b: AccountBrief, r: Route) {
@@ -41,7 +41,7 @@ export class LiveSink implements ActionSink {
     });
 
     let planhatTaskId: string | undefined;
-    if (a.planhatCompanyId) {
+    if (this.ph && a.planhatCompanyId) {
       const t = await this.ph.createTask({ companyId: a.planhatCompanyId, title: b.headline, description: text, ownerId: a.csmId, dueDate: dueDate(r.dueInDays) });
       planhatTaskId = t._id;
       await this.ph.createNote(a.planhatCompanyId, `Signal engine: ${s.play}`, text);

@@ -1,3 +1,4 @@
+import "./credentials.js";
 import { research } from "./agent.js";
 
 const domain = process.argv[2];

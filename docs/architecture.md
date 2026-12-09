@@ -42,4 +42,4 @@ Results are written to `evals/results/*.json` so prompt or model changes can be 
 
 ## Data quality
 
-Normalise (domain, legal suffixes, country) -> block on name prefix -> match (same domain, or Jaro-Winkler ≥ 0.93 when the domains don't conflict) -> union-find clusters -> survivorship (newest record wins, gaps filled from the others) -> enrichment waterfall (cheapest provider first, stop when filled, never overwrite CRM values, per-field provenance) -> report -> Bulk API 2.0 upsert on an external id.
+Normalise (domain, legal suffixes, country) -> block on name prefix -> match (same domain, or Jaro-Winkler ≥ 0.93 when the domains don't conflict) -> union-find clusters -> survivorship (newest record wins, gaps filled from the others) -> enrichment waterfall (cheapest provider first, stop when filled, never overwrite CRM values, per-field provenance) -> fill-rate report. The clean CSV is keyed on the source record id, ready for an upsert into the CRM.

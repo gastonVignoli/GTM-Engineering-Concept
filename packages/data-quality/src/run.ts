@@ -3,7 +3,6 @@ import { parseCsv, toCsv } from "./csv.js";
 import { dedupe, fromRaw } from "./dedupe.js";
 import { jsonProvider, waterfall } from "./enrich.js";
 import { markdownReport } from "./report.js";
-import { bulkUpsertAccounts } from "./salesforceBulk.js";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -27,7 +26,3 @@ const report = markdownReport({ raw, deduped: merged, enriched, merges, spend })
 writeFileSync(new URL("report.md", out), report);
 console.log(report);
 
-if (process.argv.includes("--push-salesforce")) {
-  const result = await bulkUpsertAccounts(csv);
-  console.log("Salesforce bulk upsert:", result);
-}

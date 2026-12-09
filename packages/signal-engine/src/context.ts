@@ -10,14 +10,14 @@ export interface ContextSource {
 export class LiveContext implements ContextSource {
   constructor(
     private sf: SalesforceClient,
-    private ph: PlanhatClient,
+    private ph?: PlanhatClient, // optional: without Planhat, scoring uses the Salesforce fields only
   ) {}
 
   async load(accountId: string): Promise<AccountSnapshot> {
     const acct = await this.sf.getAccount(accountId);
     if (!acct) throw new Error(`Account ${accountId} not found`);
-    const co = acct.Planhat_Company_Id__c ? await this.ph.getCompany(acct.Planhat_Company_Id__c) : undefined;
-    const f = this.ph.fieldNames();
+    const co = this.ph && acct.Planhat_Company_Id__c ? await this.ph.getCompany(acct.Planhat_Company_Id__c) : undefined;
+    const f = this.ph?.fieldNames() ?? { weeklyActive: "", seatsPurchased: "", seatsActive: "" };
     const custom = co?.custom ?? {};
     const wau = String(custom[f.weeklyActive] ?? "")
       .split(",")
