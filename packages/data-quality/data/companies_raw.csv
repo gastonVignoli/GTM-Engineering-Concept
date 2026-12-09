@@ -1,0 +1,21 @@
+id,name,website,country,employees,industry,owner,updated_at
+c01,Acme Inc,https://www.acme.example,US,250,,alex,2026-10-01
+c02,"ACME, Inc.",acme.example,United States,,Software,,2026-11-12
+c03,Acme Incorporated,http://acme.example/about,USA,240,Software,sam,2026-06-03
+c04,Northwind Analytics,northwind.example,UK,420,Software,alex,2026-11-20
+c05,Northwind Analytics Ltd,https://northwind.example,GB,,,alex,2026-02-11
+c06,Contoso Logistics,contoso.example,DE,1800,Logistics,sam,2026-09-09
+c07,Contoso Logistic GmbH,,Germany,1750,,,2026-03-30
+c08,Fabrikam Health,fabrikam.example,US,,Healthcare,jamie,2026-11-01
+c09,Tailspin Robotics,tailspin.example,JP,260,,alex,2026-10-21
+c10,Tailspin Robotics K.K.,www.tailspin.example,Japan,,Manufacturing,,2026-04-02
+c11,Litware,litware.example,SE,90,Software,jamie,2026-08-15
+c12,Wide World Importers,wideworld.example,US,,Retail,,2026-07-07
+c13,Wide World Importers LLC,https://wideworld.example/,U.S.,3100,,sam,2026-11-30
+c14,Proseware,proseware.example,FR,55,,,2026-05-05
+c15,Adventure Works,adventure-works.example,CA,700,Retail,alex,2026-09-19
+c16,Adventure Works Cycles,,Canada,,,,2026-01-08
+c17,Blue Yonder Airlines,blueyonder.example,US,,,jamie,2026-10-10
+c18,Margie's Travel,margies.example,US,40,Travel,,2026-06-06
+c19,Margies Travel,margies.example,,,,sam,2026-11-02
+c20,Coho Winery,coho.example,US,25,Food & Beverage,jamie,2026-03-03

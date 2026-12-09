@@ -1,0 +1,27 @@
+{
+  "name": "gtm-engineering-portfolio",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "signals:dev": "npm run dev -w @gtm/signal-engine",
+    "agent:research": "npm run research -w @gtm/research-agent --",
+    "agent:eval": "npm run eval -w @gtm/research-agent",
+    "dq:run": "npm run run -w @gtm/data-quality",
+    "sf:login": "sf org login web --alias gtm-dev --set-default",
+    "sf:deploy": "cd salesforce && sf project deploy start --source-dir force-app --test-level RunLocalTests --concise",
+    "sf:permset": "sf org assign permset --name Signal_Engine",
+    "sf:seed": "cd salesforce && sf apex run --file scripts/seed-accounts.apex",
+    "sf:open": "sf org open"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@salesforce/cli": "^2.160.6"
+  }
+}

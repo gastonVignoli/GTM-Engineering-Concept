@@ -1,0 +1,27 @@
+<template>
+    <lightning-card title="Account signals" icon-name="standard:insights">
+        <lightning-button slot="actions" label="Refresh" onclick={handleRefresh} disabled={refreshing}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={account}>
+                <div class="slds-grid slds-gutters slds-m-bottom_small">
+                    <div class="slds-col">
+                        <span class={playClass}>{playLabel}</span>
+                    </div>
+                    <div class="slds-col slds-text-align_right slds-text-body_small">
+                        Expansion {expansion} · Risk {risk}
+                    </div>
+                </div>
+                <template lwc:if={hasBrief}>
+                    <p class="slds-text-body_regular brief">{brief}</p>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">No brief yet. Click Refresh to ask the signal engine.</p>
+                </template>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">Updated {updatedAt}</p>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

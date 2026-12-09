@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+.sfdx/
+.sf/
+*.log
+packages/research-agent/evals/results/
+packages/data-quality/data/out/

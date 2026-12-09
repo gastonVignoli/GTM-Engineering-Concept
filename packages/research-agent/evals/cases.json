@@ -1,0 +1,43 @@
+[
+  {
+    "id": "expansion-northwind",
+    "domain": "northwind.example",
+    "expect": {
+      "play": ["expansion"],
+      "contactOneOf": ["Priya Shah", "Tom Berg"],
+      "mustMention": ["forecast"],
+      "mustNotMention": ["churn"]
+    }
+  },
+  {
+    "id": "risk-contoso",
+    "domain": "contoso.example",
+    "expect": {
+      "play": ["churn_risk", "renewal_prep"],
+      "contactOneOf": ["Jordan Lee"],
+      "mustMention": ["champion"],
+      "mustNotMention": ["upsell", "upgrade"]
+    }
+  },
+  {
+    "id": "prospect-tailspin",
+    "domain": "tailspin.example",
+    "expect": {
+      "play": ["new_business", "nurture"],
+      "contactOneOf": ["Maya Ito"],
+      "mustMention": ["health score"],
+      "mustNotMention": ["renewal"]
+    }
+  },
+  {
+    "id": "unknown-domain",
+    "domain": "doesnotexist.example",
+    "expect": {
+      "play": ["nurture", "new_business"],
+      "contactOneOf": [],
+      "mustMention": [],
+      "mustNotMention": [],
+      "expectOpenQuestions": true
+    }
+  }
+]

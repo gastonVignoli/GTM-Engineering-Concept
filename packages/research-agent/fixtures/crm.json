@@ -1,0 +1,23 @@
+{
+  "northwind.example": {
+    "account": { "name": "Northwind Analytics", "industry": "Software", "employees": 420, "arr": 84000, "stage": "Customer", "renewalDate": "2027-09-30", "owner": "Alex (AE)" },
+    "contacts": [
+      { "name": "Priya Shah", "title": "VP Customer Success", "role": "Champion" },
+      { "name": "Tom Berg", "title": "CFO", "role": "Economic buyer" }
+    ],
+    "productSignals": { "seatsActive": 117, "seatsPurchased": 120, "wauTrendPct": 34, "nps": 62, "featuresAdopted": ["Health scores", "Playbooks"], "featuresNotAdopted": ["Revenue forecasting"] },
+    "recentActivity": ["QBR held 2026-10-14: asked about forecasting", "Support ticket: SSO setup for new team"]
+  },
+  "contoso.example": {
+    "account": { "name": "Contoso Logistics", "industry": "Logistics", "employees": 1800, "arr": 46000, "stage": "Customer", "renewalDate": "2027-02-15", "owner": "Sam (AE)" },
+    "contacts": [{ "name": "Jordan Lee", "title": "Head of CS Ops", "role": "Admin" }],
+    "productSignals": { "seatsActive": 27, "seatsPurchased": 80, "wauTrendPct": -38, "nps": -10, "featuresAdopted": ["Tasks"], "featuresNotAdopted": ["Health scores", "Playbooks", "Automations"] },
+    "recentActivity": ["Champion (Dana Ruiz, Director CS) left in November", "4 open P1 tickets about data sync"]
+  },
+  "tailspin.example": {
+    "account": { "name": "Tailspin Robotics", "industry": "Manufacturing", "employees": 260, "arr": 0, "stage": "Prospect", "owner": "Alex (AE)" },
+    "contacts": [{ "name": "Maya Ito", "title": "Director of Customer Success", "role": "Inbound lead" }],
+    "productSignals": null,
+    "recentActivity": ["Downloaded 'Customer health score' guide", "Visited pricing page twice this week"]
+  }
+}
