@@ -70,6 +70,13 @@ export class SalesforceClient {
     ).then((r) => r[0]);
   }
 
+  /** Planhat webhooks identify the account by the company's externalId, stored in Planhat_Company_Id__c. */
+  findAccountIdByPlanhatId(planhatId: string) {
+    return this.query<{ Id: string }>(
+      `SELECT Id FROM Account WHERE Planhat_Company_Id__c = '${escapeSoql(planhatId)}' LIMIT 1`,
+    ).then((r) => r[0]?.Id);
+  }
+
   updateAccount(id: string, fields: Record<string, unknown>) {
     return this.request<void>(`/sobjects/Account/${id}`, { method: "PATCH", body: JSON.stringify(fields) });
   }

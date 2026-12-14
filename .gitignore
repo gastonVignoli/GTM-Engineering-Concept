@@ -13,3 +13,4 @@ salesforce/scripts/*.local.apex
 
 # Private presenting notes
 presenting/
+.DS_Store

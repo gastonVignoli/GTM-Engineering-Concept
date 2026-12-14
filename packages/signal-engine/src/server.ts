@@ -2,12 +2,13 @@ import { createServer, type IncomingMessage } from "node:http";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { log, metrics } from "./lib/logger.js";
-import { verifySignature } from "./lib/webhook.js";
+import { verifySignature, verifyToken } from "./lib/webhook.js";
 import { InboundEvent } from "./types.js";
 import { buildPipeline } from "./wiring.js";
 
 const pipeline = buildPipeline();
 const secret = process.env.WEBHOOK_SECRET ?? "";
+const planhatToken = process.env.PLANHAT_WEBHOOK_TOKEN;
 const MAX_BODY = 1_000_000;
 
 async function readBody(req: IncomingMessage): Promise<string> {
@@ -23,8 +24,13 @@ async function readBody(req: IncomingMessage): Promise<string> {
 
 /** Salesforce Flow / Apex callout payload: { eventId, accountId, type, occurredAt }. */
 const SalesforcePayload = z.object({ eventId: z.string(), accountId: z.string(), type: z.string(), occurredAt: z.string() });
-/** Planhat automation webhook payload: we only need the Salesforce id (company externalId / sourceId). */
-const PlanhatPayload = z.object({ eventId: z.string().optional(), externalId: z.string(), type: z.string().default("planhat.update") });
+/**
+ * Planhat automation webhook payload. sourceId is the Salesforce Account Id that Planhat's native Salesforce
+ * integration stores on the company; externalId is the fallback for tenants linked another way.
+ */
+const PlanhatPayload = z
+  .object({ eventId: z.string().optional(), sourceId: z.string().min(1).optional(), externalId: z.string().min(1).optional(), type: z.string().default("planhat.update") })
+  .refine((p) => p.sourceId || p.externalId, { message: "sourceId or externalId is required" });
 
 const server = createServer(async (req, res) => {
   const reqId = randomUUID();
@@ -39,12 +45,14 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "POST" && (req.url === "/webhooks/salesforce" || req.url === "/webhooks/planhat")) {
       const raw = await readBody(req);
-      const ok = verifySignature({
+      const signed = verifySignature({
         secret,
         rawBody: raw,
         signature: req.headers["x-signature"] as string | undefined,
         timestamp: req.headers["x-timestamp"] as string | undefined,
       });
+      // Salesforce always signs. A Planhat automation can't compute an HMAC, so it may send a shared token header instead.
+      const ok = signed || (req.url === "/webhooks/planhat" && verifyToken(planhatToken, req.headers["x-webhook-token"] as string | undefined));
       if (!ok) {
         metrics.inc("webhook_rejected_total");
         log.warn("webhook.rejected", { reqId, path: req.url, reason: "invalid or expired signature" });
@@ -57,12 +65,12 @@ const server = createServer(async (req, res) => {
           ? InboundEvent.parse({ ...SalesforcePayload.parse(body), source: "salesforce" })
           : (() => {
               const p = PlanhatPayload.parse(body);
-              return InboundEvent.parse({ eventId: p.eventId ?? randomUUID(), source: "planhat", type: p.type, accountId: p.externalId, occurredAt: new Date().toISOString() });
+              return InboundEvent.parse({ eventId: p.eventId ?? randomUUID(), source: "planhat", type: p.type, accountId: (p.sourceId ?? p.externalId)!, occurredAt: new Date().toISOString() });
             })();
 
       // Ack fast (vendors time out webhooks), process async. A queue (SQS, Cloud Tasks) replaces this in production.
       send(202, { accepted: true, eventId: evt.eventId });
-      log.info("webhook.accepted", { reqId, source: evt.source, eventId: evt.eventId, accountId: evt.accountId, signature: "verified" });
+      log.info("webhook.accepted", { reqId, source: evt.source, eventId: evt.eventId, accountId: evt.accountId, signature: signed ? "hmac" : "token" });
       pipeline.handle(evt).catch((err: unknown) => {
         metrics.inc("events_failed_total");
         log.error("pipeline.failed", { reqId, eventId: evt.eventId, error: String(err) });

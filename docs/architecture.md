@@ -10,16 +10,18 @@ flowchart LR
     LWC[Account Signal Brief LWC] -->|Refresh| PE
   end
   subgraph Planhat
-    PA[Automation: health / NPS / usage change] -->|webhook| W
+    PA[Automation: seats / WAU change] -->|webhook, Source ID + token| W
   end
   Q --> W[/POST /webhooks/*/]
-  W -->|verify signature, 202 ack| P[Pipeline]
+  W -->|verify HMAC or token, 202 ack| P[Pipeline]
   P --> C[Load context<br/>SF Account + Planhat Company]
   C --> S[Deterministic scoring<br/>signals with reasons]
   S -->|play != none| B[Claude brief<br/>structured output]
-  B --> R[Route: AE or CSM]
+  B --> QC[Quality check<br/>fail = template brief]
+  QC --> R[Route: AE or CSM]
   R --> SF2[SF: Account fields + Task]
-  R --> PH2[Planhat: Task + note]
+  R --> PH2[Planhat: note]
+  SF2 -.->|native integration syncs the Task| PH2
 ```
 
 Design choices:
@@ -27,6 +29,7 @@ Design choices:
 - **Platform Event, not a direct callout from the trigger.** Callouts aren't allowed in a trigger, and the event decouples the save from the network call. `PublishAfterCommit` means rolled-back saves never fire.
 - **Loop guard.** The trigger watches commercial fields only. The engine's write-back fields (`AI_Brief__c`, scores) are not watched, so the write-back never re-triggers it.
 - **Ack fast, process async.** The webhook returns 202 straight away, because both vendors retry slow webhooks. Idempotency on `eventId` absorbs the redeliveries. In production a queue (SQS / Cloud Tasks) replaces the in-process promise.
+- **Linked the way Planhat already links them.** Planhat's native Salesforce integration stores the Account Id as the company's Source ID, so the engine looks companies up with `srcid-<AccountId>` and needs no extra mapping. It writes only a note to Planhat, because the integration already brings the Salesforce Task across.
 - **Explainable scoring.** Every point is a named signal with a human-readable detail. The LLM gets the signals and writes the narrative. It never sets the score.
 - **Graceful degradation.** If the LLM refuses or fails, a template brief is written instead. If there are no credentials, fixtures and a dry-run sink are used.
 

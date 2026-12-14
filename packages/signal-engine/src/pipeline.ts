@@ -1,4 +1,5 @@
-import type { BriefWriter } from "./brief.js";
+import { templateBrief, type BriefWriter } from "./brief.js";
+import { checkBrief } from "./quality.js";
 import type { ContextSource } from "./context.js";
 import type { ActionSink } from "./sinks.js";
 import { IdempotencyCache } from "./lib/idempotency.js";
@@ -40,8 +41,18 @@ export class SignalPipeline {
       return { status: "no_action", expansionScore: result.expansionScore, riskScore: result.riskScore };
     }
 
-    const brief = await this.briefs.write(account, result);
-    const ids = await this.sink.deliver(account, result, brief, r);
+    let brief = await this.briefs.write(account, result);
+    let quality = checkBrief(brief, account, result);
+    l.info("brief.checked", { passed: quality.passed, summary: quality.summary });
+    if (!quality.passed) {
+      // Guardrail: a brief that fails the check never reaches the rep. The template is built from the signals, so it passes.
+      metrics.inc("briefs_failed_quality_total");
+      const failedSummary = quality.summary;
+      brief = templateBrief(account, result);
+      quality = checkBrief(brief, account, result);
+      quality = { ...quality, summary: `AI brief blocked (${failedSummary.replace(/^Failed /, "failed ")}). Template used instead.`.slice(0, 255) };
+    }
+    const ids = await this.sink.deliver(account, result, brief, r, quality);
     metrics.inc(`plays_${result.play}_total`);
     l.info("play.actioned", { play: result.play, ownerId: r.ownerId, ...ids });
     return { status: "actioned", play: result.play, ...ids };

@@ -13,6 +13,16 @@
                 </div>
                 <template lwc:if={hasBrief}>
                     <p class="slds-text-body_regular brief">{brief}</p>
+                    <template lwc:if={quality}>
+                        <div class="slds-m-top_small slds-media slds-media_center">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name={qualityIcon} size="x-small" alternative-text="Quality check"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body slds-text-body_small">
+                                <strong>Quality check:</strong> {quality}
+                            </div>
+                        </div>
+                    </template>
                 </template>
                 <template lwc:else>
                     <p class="slds-text-color_weak">No brief yet. Click Refresh to ask the signal engine.</p>

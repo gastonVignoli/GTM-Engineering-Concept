@@ -7,17 +7,19 @@ How I'd work as a GTM engineer: integrations and AI that revenue teams use every
 **An account changes. Seconds later, the right person has a scored, explained next step on the record they already work in.**
 
 ```
-Salesforce Account changes (ARR, owner, renewal date)
-  -> Apex trigger publishes a Platform Event
-  -> Queueable job calls the engine, HMAC-signed
+Salesforce Account changes (ARR, owner, renewal date) or Planhat usage changes (automation webhook)
+  -> Apex trigger publishes a Platform Event; a Queueable job calls the engine, HMAC-signed
   -> Engine loads Salesforce (+ Planhat usage, health, NPS)
   -> Deterministic scoring: expansion / churn risk / renewal prep, with reasons
   -> Claude writes the brief (template fallback if it can't)
-  -> Written back: Account fields, a Task for the AE or CSM, Planhat task + note
+  -> Quality check on every brief: grounded numbers, matches the play; a failing brief is blocked
+  -> Written back: Account fields + quality result, a Task for the AE or CSM, a note on the Planhat company
   -> Account Signal Brief panel (LWC) shows it on the record page
 ```
 
 [packages/signal-engine](packages/signal-engine) (TypeScript) and [salesforce](salesforce) (Apex, Platform Events, LWC, SFDX).
+
+It links Planhat and Salesforce the way Planhat's native Salesforce integration already does (the company's Source ID is the Salesforce Account Id), so it drops into a tenant that syncs with Salesforce without any new mapping.
 
 ## Supporting builds
 
@@ -33,9 +35,9 @@ Design notes: [docs/architecture.md](docs/architecture.md).
 | | |
 |---|---|
 | Salesforce app | Deployed to a Developer Edition org, 5 of 5 Apex tests passing. The trigger is bulk-safe (0 SOQL queries) and only publishes when a watched field changes |
-| Signal engine | 3 of 3 demo accounts routed to the right play and owner. Unit tests cover scoring, routing, retries, signatures and idempotency |
+| Signal engine | 3 of 3 demo accounts routed to the right play and owner. Unit tests cover scoring, routing, the brief quality check, retries, signatures and idempotency |
 | Data quality | 20 records -> 12 (7 duplicate clusters). Industry fill rate 55% -> 100%, employees 60% -> 100%, for 7 enrichment credits |
-| Research agent | Scorecard from `npm run agent:eval`: _add after first run_ |
+| Research agent | 4 eval cases (expansion, risk, prospect, unknown domain), graded by code checks plus an LLM judge. Run with `npm run agent:eval` |
 
 ## Run it
 
@@ -43,7 +45,7 @@ Everything runs offline first, with sample data and no credentials:
 
 ```bash
 npm install
-npm test                                                  # 25 unit tests
+npm test                                                  # 37 unit tests
 LLM_MODE=template npm run replay -w @gtm/signal-engine    # signal engine on 3 sample accounts
 npm run dq:run                                            # data quality pipeline + report
 ```
@@ -69,6 +71,6 @@ Live loop (Salesforce -> engine -> Salesforce, plus an optional Planhat demo ten
 ## Principles
 
 - **The model explains, the code decides.** Scores and routing are deterministic and tested. Claude writes the narrative and falls back to a template if it fails, refuses or has no credential.
-- **Every number has a source.** Signals carry evidence, and the evals reject briefs with numbers that never appeared in a tool result.
+- **Every number has a source.** Signals carry evidence. A quality check blocks any brief with a number that isn't in the data, live on every brief, and the research agent's evals apply the same rule offline.
 - **Safe to re-run.** Idempotent webhooks, upserts on external ids, and a dry-run sink by default.
 - **Observable.** Structured JSON logs, counters on `/metrics`, and token and latency usage on every Claude call.

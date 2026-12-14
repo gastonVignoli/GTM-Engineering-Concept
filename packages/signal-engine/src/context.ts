@@ -13,10 +13,14 @@ export class LiveContext implements ContextSource {
     private ph?: PlanhatClient, // optional: without Planhat, scoring uses the Salesforce fields only
   ) {}
 
-  async load(accountId: string): Promise<AccountSnapshot> {
+  async load(id: string): Promise<AccountSnapshot> {
+    // Salesforce events and Planhat webhooks (company sourceId) carry the Account Id. A webhook may send an externalId instead.
+    const isSalesforceId = /^001[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(id);
+    const accountId = isSalesforceId ? id : await this.sf.findAccountIdByPlanhatId(id);
+    if (!accountId) throw new Error(`No Salesforce Account with Planhat_Company_Id__c = ${id}`);
     const acct = await this.sf.getAccount(accountId);
     if (!acct) throw new Error(`Account ${accountId} not found`);
-    const co = this.ph && acct.Planhat_Company_Id__c ? await this.ph.getCompany(acct.Planhat_Company_Id__c) : undefined;
+    const co = this.ph ? await this.ph.findCompany(acct.Id, acct.Planhat_Company_Id__c ?? undefined) : undefined;
     const f = this.ph?.fieldNames() ?? { weeklyActive: "", seatsPurchased: "", seatsActive: "" };
     const custom = co?.custom ?? {};
     const wau = String(custom[f.weeklyActive] ?? "")
@@ -36,7 +40,8 @@ export class LiveContext implements ContextSource {
       seatsPurchased: Number(custom[f.seatsPurchased] ?? 0),
       seatsActive: Number(custom[f.seatsActive] ?? 0),
       weeklyActiveUsers: wau,
-      healthScore: co?.h,
+      // Planhat reports 0 when no health profile has scored the company yet: treat it as unknown, not as critical.
+      healthScore: co?.h ? co.h : undefined,
       npsLatest: co?.nps,
     });
   }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Brief_Quality__c</fullName>
+    <label>Brief Quality</label>
+    <description>Result of the signal engine's automatic quality check on the brief.</description>
+    <type>Text</type>
+    <length>255</length>
+</CustomField>

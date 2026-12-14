@@ -111,13 +111,14 @@ private class SignalEngineTests {
         // requestRefresh publishes an event that stopTest delivers, which ends in a callout.
         Test.setMock(HttpCalloutMock.class, new EngineMock());
         System.runAs(userWithSignalAccess()) {
-            Account a = new Account(Name = 'Ctl', AI_Brief__c = 'Hello', Signal_Play__c = 'expansion');
+            Account a = new Account(Name = 'Ctl', AI_Brief__c = 'Hello', Brief_Quality__c = 'Passed 5/5', Signal_Play__c = 'expansion');
             insert a;
             Test.startTest();
             Account got = AccountSignalController.getSignals(a.Id);
             AccountSignalController.requestRefresh(a.Id);
             Test.stopTest();
             Assert.areEqual('Hello', got.AI_Brief__c);
+            Assert.areEqual('Passed 5/5', got.Brief_Quality__c, 'Panel needs the quality result');
         }
     }
 }

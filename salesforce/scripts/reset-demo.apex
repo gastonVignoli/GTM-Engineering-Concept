@@ -6,6 +6,7 @@ List<Account> accts = [
 ];
 for (Account a : accts) {
     a.AI_Brief__c = null;
+    a.Brief_Quality__c = null;
     a.Expansion_Score__c = null;
     a.Risk_Score__c = null;
     a.Signal_Play__c = null;

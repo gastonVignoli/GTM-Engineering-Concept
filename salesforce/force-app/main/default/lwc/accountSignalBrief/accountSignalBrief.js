@@ -47,6 +47,15 @@ export default class AccountSignalBrief extends LightningElement {
     get brief() {
         return this.account.AI_Brief__c;
     }
+    get quality() {
+        return this.account && this.account.Brief_Quality__c;
+    }
+    get qualityIcon() {
+        const q = this.quality || "";
+        if (q.startsWith("Passed")) return "utility:success";
+        if (q.startsWith("AI brief blocked")) return "utility:warning";
+        return "utility:error";
+    }
     get hasBrief() {
         return Boolean(this.account && this.account.AI_Brief__c);
     }

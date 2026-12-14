@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchWithRetry, HttpError, retryAfterMs } from "../src/lib/http.js";
-import { sign, verifySignature } from "../src/lib/webhook.js";
+import { sign, verifySignature, verifyToken } from "../src/lib/webhook.js";
 import { IdempotencyCache } from "../src/lib/idempotency.js";
 import { TokenBucket } from "../src/lib/rateLimiter.js";
 
@@ -57,5 +57,19 @@ describe("idempotency + rate limit", () => {
     expect(b.take()).toBe(1000);
     t = 2000;
     expect(b.take()).toBe(0);
+  });
+});
+
+describe("verifyToken", () => {
+  const token = "a-long-shared-planhat-token";
+  it("accepts the exact token, with or without Bearer", () => {
+    expect(verifyToken(token, token)).toBe(true);
+    expect(verifyToken(token, `Bearer ${token}`)).toBe(true);
+  });
+  it("rejects wrong, missing and short tokens", () => {
+    expect(verifyToken(token, "nope")).toBe(false);
+    expect(verifyToken(token, undefined)).toBe(false);
+    expect(verifyToken(undefined, token)).toBe(false);
+    expect(verifyToken("short", "short")).toBe(false);
   });
 });

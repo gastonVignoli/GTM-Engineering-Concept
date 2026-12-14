@@ -5,6 +5,7 @@
     <hasActivationRequired>false</hasActivationRequired>
     <classAccesses><apexClass>AccountSignalController</apexClass><enabled>true</enabled></classAccesses>
     <fieldPermissions><editable>true</editable><field>Account.AI_Brief__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Account.Brief_Quality__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Account.Signal_Play__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Account.Expansion_Score__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Account.Risk_Score__c</field><readable>true</readable></fieldPermissions>

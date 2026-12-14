@@ -3,7 +3,7 @@ public with sharing class AccountSignalController {
     @AuraEnabled(cacheable=true)
     public static Account getSignals(Id accountId) {
         return [
-            SELECT Id, Name, AI_Brief__c, Signal_Play__c, Expansion_Score__c, Risk_Score__c, Signals_Updated_At__c
+            SELECT Id, Name, AI_Brief__c, Brief_Quality__c, Signal_Play__c, Expansion_Score__c, Risk_Score__c, Signals_Updated_At__c
             FROM Account
             WHERE Id = :accountId
             WITH USER_MODE
